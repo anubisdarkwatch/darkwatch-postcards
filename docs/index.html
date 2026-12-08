@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./darkwatch.css">
   <link rel="icon" href="./anubis.png">
-  <script type="module" src="./installer.js"></script>
+  <script type="module" src="./usb-install.js"></script>
 </head>
 <body>
   <header><a class="brand" href="https://www.anubisdarkwatch.com"><img src="./anubis.png" alt=""><strong>ANUBIS <span>DARKWATCH</span></strong></a><a href="https://github.com/anubisdarkwatch/darkwatch-postcards">GitHub ↗</a></header>
@@ -17,15 +17,19 @@
       <div><p class="eyebrow">ROBOT 36 · PD90 · PD120</p>
         <h1>Darkwatch<br><em>Postcards</em></h1>
         <p class="lead">Play an SSTV transmission near your receiver. Watch the postcard appear in full color on the M5Stack Tab5 or on the reTerminal Sticky’s e-paper display.</p>
+        <div class="actions"><button type="button" id="flash" disabled>Flash via USB</button></div>
+        <p id="status" role="status">Loading USB installer…</p>
+        <noscript>Enable JavaScript to flash your receiver over USB.</noscript>
+        <p>Connect your Tab5 or Sticky with a USB data cable. Select its port, then confirm your receiver to replace its firmware. The installer fetches the file for you.</p>
         <nav class="actions" aria-label="Choose your receiver"><a href="#tab5">M5Stack Tab5 ↓</a><a href="#sticky">reTerminal Sticky ↓</a></nav>
       </div>
       <figure><div class="stamp" aria-hidden="true"><img src="./anubis.png" alt=""></div><img src="./tab5.webp" alt="M5Stack Tab5 displaying the decoded “Wish you were on this frequency” postcard in color"><figcaption><b>DW-001</b><span>PD120 · M5Stack Tab5</span></figcaption></figure>
     </section>
     <section class="panel" id="tab5"><p class="eyebrow">FULL COLOR &nbsp;/&nbsp; ESP32-P4</p>
       <h2>Install on your Tab5</h2>
-      <p>This build is for the M5Stack Tab5 with an ESP32-P4 revision earlier than v3, including v1.3. Connect by USB and check your chip revision with <code>esptool chip-id</code> before flashing.</p>
-      <div class="actions"><a class="bin-link" download href="./firmware/Darkwatch-Tab5-Color-UI-before-v3.bin">Download Tab5 firmware ↓</a></div>
-      <details><summary>Flash with esptool v5</summary>
+      <p>This build is for the M5Stack Tab5 with an ESP32-P4 revision earlier than v3, including v1.3. The USB installer checks the chip revision automatically.</p>
+      <details><summary>Manual installation with esptool v5</summary><div class="actions"><a class="bin-link" download href="./firmware/Darkwatch-Tab5-Color-UI-before-v3.bin">Download Tab5 firmware ↓</a></div>
+
         <p>Close any serial monitor. From the download folder, run the command below. Replace <code>COM20</code> with your Tab5’s port. This writes the merged firmware image starting at address zero.</p>
         <pre><code>esptool --chip esp32p4 --port COM20 write-flash 0x0 Darkwatch-Tab5-Color-UI-before-v3.bin</code></pre>
       </details>
@@ -33,18 +37,10 @@
     <section class="panel" id="sticky"><p class="eyebrow">FIRMWARE &nbsp;/&nbsp; v0.2.0</p>
       <h2>Install on your Sticky</h2>
       <p>For the 3.97-inch Seeed Studio reTerminal Sticky (ESP32-S3). Installation replaces the firmware and partition layout. Before your first install, save a <a href="https://github.com/anubisdarkwatch/darkwatch-postcards/blob/main/RECEIVER.md#install-on-a-seeed-reterminal-sticky">full factory backup</a>.</p>
-      <p>Connect the Sticky with a USB data cable, close any serial monitor, then select its CH343 port. When prompted, leave <strong>Erase device</strong> unchecked.</p>
-      <div class="actions">
-        <esp-web-install-button hidden manifest="./manifest.json">
-          <button slot="activate">Connect Sticky via USB</button>
-          <span slot="unsupported">Open this page in desktop Chrome or Edge to connect via USB.</span>
-          <span slot="not-allowed">Open this page over HTTPS or localhost to connect via USB.</span>
-        </esp-web-install-button>
-        <a download href="./firmware/Darkwatch-Postcards-Sticky-v0.2.0.bin">Download BIN ↓</a>
-      </div>
+      <p>Close any serial monitor and choose the Sticky’s CH343 port when you flash via USB.</p>
+      <details><summary>Manual firmware download</summary><a download href="./firmware/Darkwatch-Postcards-Sticky-v0.2.0.bin">Download Sticky BIN</a></details>
       <details><summary>View the Sticky e-paper postcard</summary><img class="sticky-preview" loading="lazy" src="./sticky.webp" alt="DW-001 displayed on the reTerminal Sticky"></details>
-      <p id="status" role="status">Loading USB installer…</p>
-      <noscript>Enable JavaScript for USB installation, or flash the BIN at 0x0 using esptool.</noscript>
+
     </section>
     <section class="panel"><p class="eyebrow">TEST TRANSMISSION &nbsp;/&nbsp; DW–001</p>
       <h2>Receive your first postcard</h2>

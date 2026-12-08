@@ -18,4 +18,4 @@ The Arduino sketch is in `DarkwatchPostcards/`. See the [build instructions](REC
 
 ## Host the installer
 
-In GitHub Settings → Pages, select **Deploy from a branch**, then **main** and **/docs**. For a local preview, run `python -m http.server --directory docs 8000` and open `http://localhost:8000`. USB installation uses ESP Web Tools 10.1.1 and requires access to unpkg.com.
+In GitHub Settings → Pages, select **Deploy from a branch**, then **main** and **/docs**. For a local preview, run `python -m http.server --directory docs 8000` and open `http://localhost:8000`. Flash via USB uses esptool-js 0.7.1 from jsDelivr. It selects the Sticky or pre-v3 Tab5 firmware by chip, asks you to confirm the board, and verifies the write.
