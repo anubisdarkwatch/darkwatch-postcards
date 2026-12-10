@@ -134,17 +134,32 @@ int ColorReceiver::pdSampleTime() const {
 }
 
 ColorReceiver::Event ColorReceiver::pushPd(float hz,bool sync) {
-    // Track each 20 ms sync trailing edge, with a window for clock drift.
-    if (!aligned && rowTime<=440) {
+    // A short capture stall can put the next sync on either side of our
+    // predicted pair boundary. Follow a measured 1200 Hz trailing edge.
+    const int period=(22080+4*scanUs)*16/1000;
+    constexpr int window=640; // 40 ms, much shorter than a PD scan
+    const bool early=rowTime>=period-window;
+    if (early || (!aligned && rowTime<=327+window)) {
         if (sync) ++syncRun;
         else {
-            if (syncRun>=160 && rowTime>=200) {
+            if (syncRun>=160 && (early || rowTime>=0)) {
+                if (early && pixel<4*width()) {
+                    // The next sync arrived before the previous second Y line
+                    // ended. Fill its short missing tail with the nearest pixel.
+                    int x=pixel-3*width();
+                    if (x>0 && x<width()) {
+                        memset(channels[3]+x,channels[3][x-1],width()-x);
+                        ++row; colorPair();
+                        if (++row==height()) { phase=Search; return Complete; }
+                    }
+                }
                 rowTime=327; aligned=true; missed=0;
+                pixel=0; nextPixel=pdSampleTime();
             }
             syncRun=0;
         }
     }
-    if (!aligned && rowTime==441 && ++missed>=3) { reset(); return Lost; }
+    if (!aligned && rowTime==328+window && ++missed>=3) { reset(); return Lost; }
     if(pixel<4*width() && rowTime>=nextPixel) {
         channels[pixel/width()][pixel%width()]=toneByte(hz);
         ++pixel;nextPixel=pdSampleTime();
@@ -153,8 +168,8 @@ ColorReceiver::Event ColorReceiver::pushPd(float hz,bool sync) {
             if(++row==height()) {phase=Search;return Complete;}
         }
     }
-    if(++rowTime>=(22080+4*scanUs)*16/1000) {
-        rowTime=pixel=syncRun=0;nextPixel=pdSampleTime();aligned=false;
+    if(++rowTime>=period) {
+        rowTime=pixel=0;nextPixel=pdSampleTime();aligned=false;
     }
     return None;
 }

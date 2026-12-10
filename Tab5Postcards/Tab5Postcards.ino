@@ -118,7 +118,11 @@ void drawRows(int end) {
     }
 }
 void setup() {
-    M5.begin(); if(M5.Display.width()<M5.Display.height()) M5.Display.setRotation(1);
+    M5.begin();
+    auto micCfg=M5.Mic.config();
+    micCfg.dma_buf_count=24; // Buffer audio while the display refreshes.
+    M5.Mic.config(micCfg);
+    if(M5.Display.width()<M5.Display.height()) M5.Display.setRotation(1);
     SPI.begin(43,39,44,42);
     frame=(uint8_t*)ps_malloc(640*496*3);
     if(frame) rx=new ColorReceiver(frame);
@@ -133,10 +137,11 @@ void loop() {
            t.y<listenY || t.y>=listenY+listenH) {delay(4);return;}
         rx->reset();active=0;
         listening=true;
-        screen("Listening","Play from the beginning");
+        screen("Starting","Opening microphone");
         if(!M5.Mic.begin() || !M5.Mic.record(pcm[0],512,16000)) {
-            listening=false;screen("Mic error","Tap Listen to retry");return;
+            M5.Mic.end();listening=false;screen("Mic error","Tap Listen to retry");return;
         }
+        sidebar("Listening","Play from the beginning");
     }
     if(!M5.Mic.record(pcm[1-active],512,16000)) {
         M5.Mic.end();listening=false;screen("Mic error","Tap Listen to retry");return;
@@ -150,7 +155,13 @@ void loop() {
             M5.Display.fillRect(imageX,imageY,imageW,imageH,black);
             sidebar(ColorReceiver::modeName(rx->vis()),"Receiving postcard");
         } else if(ev==ColorReceiver::Lost) {
-            rendered=0;sidebar("Sync lost","Waiting for next header");
+            sidebar("Sync lost",ColorReceiver::modeName(rx->vis()));
+            char rows[20];
+            snprintf(rows,sizeof(rows),"%d / %d",rendered,rx->height());
+            label(rail+16,375,3,green,rows);
+            M5.Display.fillRect(rail+18,412,324*rendered/rx->height(),10,amber);
+            label(rail+16,564,2,ivory,"Replay from the beginning");
+            rendered=0;
         } else if(ev==ColorReceiver::Complete) {
             M5.Mic.end();listening=false;
             bool ok=writeBmp();

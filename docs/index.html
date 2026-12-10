@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./darkwatch.css?v=orbit1">
   <link rel="icon" href="./anubis.png">
-  <script type="module" src="./usb-install.js?v=orbital-030"></script>
+  <script type="module" src="./usb-install.js?v=tab5-031"></script>
 </head>
 <body>
   <header><a class="brand" href="https://www.anubisdarkwatch.com"><img src="./anubis.png" alt=""><strong>ANUBIS <span>DARKWATCH</span></strong></a><a href="https://github.com/anubisdarkwatch/darkwatch-postcards">GitHub ↗</a></header>
@@ -24,13 +24,13 @@
     </section>
     <p class="usb-note">Connect with a USB data cable, select the port, then confirm your receiver to replace its firmware.</p>
     <div class="console">
-    <section class="panel" id="tab5"><a class="photo" href="./tab5.webp"><img src="./tab5.webp" alt="View the decoded DW-001 postcard on the M5Stack Tab5"></a><p class="eyebrow">FULL COLOR &nbsp;/&nbsp; ESP32-P4</p>
+    <section class="panel" id="tab5"><a class="photo" href="./tab5.webp"><img src="./tab5.webp" alt="View the decoded DW-001 postcard on the M5Stack Tab5"></a><p class="eyebrow">FULL COLOR &nbsp;/&nbsp; ESP32-P4 · v0.3.1</p>
       <h2>M5Stack Tab5</h2>
       <p>This build is for the M5Stack Tab5 with an ESP32-P4 revision earlier than v3, including v1.3. The USB installer checks the chip revision automatically.</p>
-      <details><summary>Manual installation with esptool v5</summary><div class="actions"><a class="bin-link" download href="./firmware/Darkwatch-Tab5-Orbital-v0.3.0-before-v3.bin">Download Tab5 firmware ↓</a></div>
+      <details><summary>Manual installation with esptool v5</summary><div class="actions"><a class="bin-link" download href="./firmware/Darkwatch-Tab5-Orbital-v0.3.1-before-v3.bin">Download Tab5 firmware ↓</a></div>
 
         <p>Close any serial monitor. From the download folder, run the command below. Replace <code>COM20</code> with your Tab5’s port. This writes the merged firmware image starting at address zero.</p>
-        <pre><code>esptool --chip esp32p4 --port COM20 write-flash 0x0 Darkwatch-Tab5-Orbital-v0.3.0-before-v3.bin</code></pre>
+        <pre><code>esptool --chip esp32p4 --port COM20 write-flash 0x0 Darkwatch-Tab5-Orbital-v0.3.1-before-v3.bin</code></pre>
       </details>
     </section>
     <section class="panel" id="sticky"><a class="photo" href="./sticky.webp"><img src="./sticky.webp" alt="View the decoded DW-001 postcard on the reTerminal Sticky"></a><p class="eyebrow">E-PAPER &nbsp;/&nbsp; ESP32-S3 · v0.3.0</p>

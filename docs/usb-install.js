@@ -7,9 +7,9 @@ const builds = {
     md5: "5f988ec63efd454f9d73bb890fd29480"
   },
   "ESP32-P4": {
-    board: "M5Stack Tab5", file: "Darkwatch-Tab5-Orbital-v0.3.0-before-v3.bin",
-    sha256: "7cb086a3eb72c67ac674e7fc5864b173c0ae04c64d23ce2a37f814b2eff9b910",
-    md5: "e4cbf10b8d321a0492ccb344d39aa3eb"
+    board: "M5Stack Tab5", file: "Darkwatch-Tab5-Orbital-v0.3.1-before-v3.bin",
+    sha256: "fe3ef4d4df3966a42d4485403479f8e964d3a1a00f1d64a8abe2cd5602da4143",
+    md5: "e56cfaf526577ae929a0d89480a6c91b"
   }
 };
 
