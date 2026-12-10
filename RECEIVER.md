@@ -1,4 +1,4 @@
-# Darkwatch Postcards 0.2.0
+# Darkwatch Postcards 0.3.0
 
 Tap **AI/OK** and start the audio from the beginning. The receiver detects Robot 36, PD90, and PD120 from the VIS header. Use normal listening for both PD modes. The 60-second microphone diagnostic is designed for the shorter Robot 36 speaker check.
 
@@ -17,7 +17,7 @@ For a quick check after updating, **tap AI/OK** for normal listening and play DW
 
 ## Check the sound reaching the Sticky
 
-On a Sticky already running Darkwatch Postcards, keep your existing factory backup. Write the v0.2.0 merged BIN at **0x0** with full-chip erase off. Reset and confirm **Robot 36 / PD90 / PD120 v0.2.0**.
+On a Sticky already running Darkwatch Postcards, keep your existing factory backup. Write the v0.3.0 merged BIN at **0x0** with full-chip erase off. Reset and confirm **Robot 36 / PD90 / PD120 v0.3.0**.
 
 1. Optionally insert a writable FAT32 microSD card. A test recording takes about 1.92 MB.
 2. Hold **AI/OK** for two seconds and release. When **Play Speaker Check from the start** appears, start `postcards/DW-001-Speaker-Check.wav` immediately. Keep the lower microphone opening clear.
@@ -59,7 +59,7 @@ The merged binary is for the **3.97-inch reTerminal Sticky, ESP32-S3**. Flashing
    Verify the read finished successfully and the file contains **33,554,432 bytes**. Keep that file outside the project directory.
 3. From the extracted project folder, write the merged image at **0x0**.
 
-       py -m esptool --chip esp32s3 --port COM7 write-flash 0x0 docs/firmware/Darkwatch-Postcards-Sticky-v0.2.0.bin
+       py -m esptool --chip esp32s3 --port COM7 write-flash 0x0 docs/firmware/Darkwatch-Postcards-Sticky-v0.3.0.bin
 
    In a graphical ESP flasher, select ESP32-S3, choose the CH343 port and load only the merged BIN at 0x0. Leave full-chip erase disabled. The bundle contains a bootloader, partition table, boot selection data and application. This build uses Seeed's XIAO_ESP32S3 board profile and its 8 MB partition layout on the Sticky's 32 MB flash.
 4. Wait for the write verification and reset. If the unit stays in download mode, briefly press Reset.

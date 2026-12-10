@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include "OrbitalArt.h"
 #include <bb_captouch.h>
 #include <esp_heap_caps.h>
 #include "AudioReceiver.h"
@@ -49,7 +50,10 @@ void showPage(bool picture) {
                 screen.fillRect(x*2,y*2,2,2,TFT_BLACK);
         }
         screen.drawFastVLine(648,8,464,TFT_BLACK);
-        label("DARKWATCH",660,20,2); label("POSTCARDS",660,43,2);
+        screen.fillRect(650,0,150,77,TFT_BLACK);
+        screen.setTextColor(TFT_WHITE);
+        label("DARKWATCH",660,14,2); label("POSTCARDS",660,40,2);
+        screen.setTextColor(TFT_BLACK);
         char number[22];
         snprintf(number,sizeof(number),"RX %05d",cardNumber);
         label(cardNumber?number:"PREVIEW",660,96,2);
@@ -62,24 +66,24 @@ void showPage(bool picture) {
         label("UP / DOWN",660,355,2); label(touchReady?"or swipe":"Browse",660,378,2);
         label("OK Listen",660,436,2);
     } else {
-        screen.fillRect(0,0,800,80,TFT_BLACK);
-        screen.setTextColor(TFT_WHITE);
-        label("DARKWATCH POSTCARDS",28,20,5);
-        screen.setTextColor(TFT_BLACK);
-        label("Robot 36 / PD90 / PD120   v0.2.0",30,111,3);
-        label(notice,30,190,3);
+        screen.drawBitmap(0,0,orbitalInk,800,132,TFT_BLACK);
+        screen.drawFastHLine(0,137,800,TFT_BLACK);
+        label("Robot 36 / PD90 / PD120",24,150,3);
+        label("v0.3.0",686,154,2);
+        label(notice,24,205,2);
         if (listening && audioStatus.reports) {
             char line[80];
             snprintf(line,sizeof(line),"Mic level: %d dBFS    Peak-to-peak: %d",audioStatus.dbfs,audioStatus.peakToPeak);
             label(line,30,252,2);
-            screen.drawRect(30,284,404,20,TFT_BLACK);
-            int width=constrain(audioStatus.dbfs+90,0,90)*400/90;
+            screen.drawRect(30,284,740,20,TFT_BLACK);
+            int width=constrain(audioStatus.dbfs+90,0,90)*736/90;
             if (width>0) screen.fillRect(32,286,width,16,TFT_BLACK);
             snprintf(line,sizeof(line),"Input: %d samples/sec",audioStatus.sampleRate);
             label(line,30,327,2);
         } else if (listening) {
             label("Play the WAV from the beginning.",30,259,3);
         }
+        screen.drawFastHLine(24,404,752,TFT_BLACK);
         label("OK  Listen   |   Hold OK  Mic test   |   UP / DOWN  Album",30,423,2);
     }
     screen.update();
@@ -252,7 +256,10 @@ bool saveMicWav(const int16_t *pcm,size_t count,char *path,size_t length) {
 void micTestPage(const char *heading) {
     screen.fillScreen(TFT_WHITE);
     screen.setTextColor(TFT_BLACK);
+    screen.fillRect(0,0,800,84,TFT_BLACK);
+    screen.setTextColor(TFT_WHITE);
     label("DARKWATCH  /  MIC TEST",25,25,4);
+    screen.setTextColor(TFT_BLACK);
     label(heading,25,105,3);
 }
 void runMicTest() {

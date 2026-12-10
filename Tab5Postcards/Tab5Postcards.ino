@@ -2,6 +2,7 @@
 #include <SD.h>
 #include <SPI.h>
 #include "ColorReceiver.h"
+#include "OrbitalArt.h"
 
 constexpr uint32_t black=0x080d0b, panel=0x15211c, amber=0xffb000, green=0x86f79a, ivory=0xe8eee7;
 uint8_t *frame;
@@ -16,24 +17,51 @@ void label(int x,int y,int size,uint32_t color,const char *s) {
     auto &d=M5.Display;
     d.setTextSize(size); d.setTextColor(color); d.setCursor(x,y); d.print(s);
 }
+// Landscape Tab5 panel, 1280 x 720. Draw artwork before capture starts;
+// the microphone loop only updates newly decoded lines and small meter regions.
+constexpr int imageX=16, imageY=88, imageW=864, imageH=604, rail=904;
+constexpr int listenY=610, listenW=344, listenH=72;
+void sidebar(const char *state,const char *detail) {
+    auto &d=M5.Display;
+    d.fillRect(rail,88,360,612,panel);
+    label(rail+16,108,2,amber,"RECEIVER");
+    label(rail+16,145,4,ivory,state);
+    label(rail+16,197,2,green,detail);
+    d.drawFastHLine(rail+16,235,328,0x48645a);
+    label(rail+16,254,2,ivory,"AUDIO LEVEL");
+    d.drawRect(rail+16,284,328,28,0x48645a);
+    label(rail+16,348,2,ivory,"IMAGE ROWS");
+    d.drawRect(rail+16,410,328,14,0x48645a);
+    label(rail+16,462,2,amber,"SUPPORTED MODES");
+    label(rail+16,499,2,ivory,"Robot 36 / PD90 / PD120");
+    if (!listening && rx) {
+        d.fillRoundRect(rail+8,listenY,listenW,listenH,8,amber);
+        label(rail+28,listenY+22,3,black,"Listen");
+    }
+}
 void screen(const char *state,const char *detail,bool card=false) {
     auto &d=M5.Display;
-    int w=d.width(), h=d.height();
     d.fillScreen(black);
-    label(32,20,2,amber,"ANUBIS DARKWATCH");
-    label(32,51,4,ivory,"Darkwatch Postcards");
-    d.drawFastHLine(32,102,w-64,amber);
-    d.drawRoundRect(32,125,672,526,12,panel);
-    label(740,150,3,green,state);
-    label(740,210,2,ivory,detail);
-    if (!card) {
-        label(90,315,4,amber,"SSTV receiver");
-        label(90,375,3,ivory,"Robot 36 / PD90 / PD120");
+    label(16,12,2,green,"ANUBIS DARKWATCH");
+    label(16,38,4,ivory,"Darkwatch Postcards");
+    label(rail,40,2,amber,"TAB5  /  SSTV");
+    d.drawFastHLine(16,77,1248,amber);
+    if (!card) d.drawJpg(orbitalJpeg,sizeof(orbitalJpeg),imageX,imageY);
+    sidebar(state,detail);
+}
+void levelMeter(const int16_t *samples) {
+    static uint32_t last=0;
+    if (millis()-last<180) return;
+    last=millis();
+    int lo=samples[0],hi=lo;
+    for (int i=1;i<512;++i) {
+        if (samples[i]<lo) lo=samples[i];
+        if (samples[i]>hi) hi=samples[i];
     }
-    if (!listening) {
-        d.fillRoundRect(740,h-122,w-780,72,12,amber);
-        label(766,h-102,3,black,"Listen");
-    }
+    float db=20*log10f((hi-lo+1)/65536.0f);
+    int bars=constrain(int((db+72)/3),0,24);
+    for (int i=0;i<24;++i)
+        M5.Display.fillRect(rail+20+i*13,289,10,18,i<bars?(i<19?green:amber):black);
 }
 bool writeBmp() {
     if (!SD.begin(42,SPI,25000000)) return false;
@@ -65,14 +93,29 @@ bool writeBmp() {
     return ok && SD.rename(tmp,saved);
 }
 void drawRows(int end) {
-    static uint16_t line[640];
+    if (end<=rendered) return;
+    static uint16_t line[imageW];
     int w=rx->width(),h=rx->height();
-    for(;rendered<end;++rendered) {
-        const uint8_t *p=frame+3*rendered*w;
-        for(int x=0;x<w;++x,p+=3) line[x]=M5.Display.color565(p[0],p[1],p[2]);
-        M5.Display.pushImage(48+(640-w)/2,140+(496-h)/2+rendered,w,1,line);
+    int dw=min(imageW,imageH*w/h),dh=dw*h/w;
+    int left=imageX+(imageW-dw)/2,top=imageY+(imageH-dh)/2;
+    for (;rendered<end;++rendered) {
+        const uint8_t *source=frame+3*rendered*w;
+        for (int x=0;x<dw;++x) {
+            const uint8_t *p=source+3*(x*w/dw);
+            line[x]=M5.Display.color565(p[0],p[1],p[2]);
+        }
+        for (int y=rendered*dh/h;y<(rendered+1)*dh/h;++y)
+            M5.Display.pushImage(left,top+y,dw,1,line);
     }
-    M5.Display.fillRect(740,255,360*end/h,8,green);
+    M5.Display.fillRect(rail+18,412,324*end/h,10,green);
+    static int lastGroup=-1;
+    if (end/8!=lastGroup || end==h) {
+        lastGroup=end/8;
+        char progress[32];
+        snprintf(progress,sizeof(progress),"%d / %d",end,h);
+        M5.Display.fillRect(rail+16,375,270,30,panel);
+        label(rail+16,375,3,green,progress);
+    }
 }
 void setup() {
     M5.begin(); if(M5.Display.width()<M5.Display.height()) M5.Display.setRotation(1);
@@ -86,11 +129,11 @@ void loop() {
     if(!rx) {delay(10);return;}
     if(!listening) {
         auto t=M5.Touch.getDetail();
-        if(!t.wasPressed() || t.x<740 || t.x>M5.Display.width()-40 ||
-           t.y<M5.Display.height()-122 || t.y>M5.Display.height()-50) {delay(4);return;}
+        if(!t.wasPressed() || t.x<rail+8 || t.x>=rail+8+listenW ||
+           t.y<listenY || t.y>=listenY+listenH) {delay(4);return;}
         rx->reset();active=0;
         listening=true;
-        screen("Listening","Play audio from the beginning");
+        screen("Listening","Play from the beginning");
         if(!M5.Mic.begin() || !M5.Mic.record(pcm[0],512,16000)) {
             listening=false;screen("Mic error","Tap Listen to retry");return;
         }
@@ -99,17 +142,15 @@ void loop() {
         M5.Mic.end();listening=false;screen("Mic error","Tap Listen to retry");return;
     }
     while(M5.Mic.isRecording()>1) delay(1);
+    levelMeter(pcm[active]);
     for(auto sample:pcm[active]) {
         auto ev=rx->push(sample);
         if(ev==ColorReceiver::Locked) {
             rendered=0;
-            M5.Display.fillRect(48,140,640,496,black);
-            M5.Display.fillRect(740,140,500,150,black);
-            label(740,150,3,green,ColorReceiver::modeName(rx->vis()));
-            label(740,210,2,ivory,"Receiving");
-            M5.Display.fillRect(740,255,360,8,panel);
+            M5.Display.fillRect(imageX,imageY,imageW,imageH,black);
+            sidebar(ColorReceiver::modeName(rx->vis()),"Receiving postcard");
         } else if(ev==ColorReceiver::Lost) {
-            rendered=0;screen("Sync lost","Listening for next header");
+            rendered=0;sidebar("Sync lost","Waiting for next header");
         } else if(ev==ColorReceiver::Complete) {
             M5.Mic.end();listening=false;
             bool ok=writeBmp();

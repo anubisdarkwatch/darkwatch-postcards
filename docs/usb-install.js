@@ -2,14 +2,14 @@ const button = document.querySelector("#flash");
 const status = document.querySelector("#status");
 const builds = {
   "ESP32-S3": {
-    board: "Seeed reTerminal Sticky", file: "Darkwatch-Postcards-Sticky-v0.2.0.bin",
-    sha256: "705dcc79a931cca0ca08876cca376dfddc29cb3ae2928920c4bc85cf4f819de5",
-    md5: "4a34e3d81800db5dab4920c1be385801"
+    board: "Seeed reTerminal Sticky", file: "Darkwatch-Postcards-Sticky-v0.3.0.bin",
+    sha256: "579fbb4aa57cf4c4b9d3729755866c4b007ece9db429ae0195f68205d4fd4fa0",
+    md5: "5f988ec63efd454f9d73bb890fd29480"
   },
   "ESP32-P4": {
-    board: "M5Stack Tab5", file: "Darkwatch-Tab5-Color-UI-before-v3.bin",
-    sha256: "6f69f670510e7762198e9cf5f7e55ccf8e200c75f6ca5cd84aac0d4922ac3653",
-    md5: "e7c723a62e038639dcdad369cd9d8cd9"
+    board: "M5Stack Tab5", file: "Darkwatch-Tab5-Orbital-v0.3.0-before-v3.bin",
+    sha256: "7cb086a3eb72c67ac674e7fc5864b173c0ae04c64d23ce2a37f814b2eff9b910",
+    md5: "e4cbf10b8d321a0492ccb344d39aa3eb"
   }
 };
 
